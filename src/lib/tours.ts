@@ -14,6 +14,7 @@ export interface TourItem {
     title: string;
     thumbnail: string;
     tagline: string;
+    shortDescription?: string;
     whatsappMessage: string;
     price: string;
     priceUnit: string;
@@ -30,6 +31,9 @@ export interface TourItem {
     gallery: string[];
     priceNote?: string;
     importantInfo?: string;
+    notSuitableFor?: string[];
+    notAllowed?: string;
+    knowBeforeYouGo?: string;
     pickupLocation?: string;
     groupType?: string;
     groupTypeNote?: string;
@@ -109,7 +113,7 @@ export async function getAllTours(): Promise<TourItem[]> {
     try {
       const rows = await sql`
         SELECT 
-          id, title, slug, thumbnail, tagline, whatsapp_message, created_at,
+          id, title, slug, thumbnail, tagline, short_description, whatsapp_message, created_at,
           COALESCE(price, 'Rp 450.000') as price,
           COALESCE(price_unit, '/ mobil') as price_unit,
           COALESCE(duration, '10-12 Jam') as duration,
@@ -129,6 +133,7 @@ export async function getAllTours(): Promise<TourItem[]> {
           title: r.title,
           thumbnail: r.thumbnail,
           tagline: r.tagline,
+          shortDescription: r.short_description || '',
           whatsappMessage: r.whatsapp_message,
           price: r.price,
           priceUnit: r.price_unit,
@@ -145,6 +150,9 @@ export async function getAllTours(): Promise<TourItem[]> {
           gallery: [r.thumbnail],
           priceNote: 'Harga per mobil (kapasitas 1-6 orang). Termasuk mobil ber-AC, driver ramah, & BBM.',
           importantInfo: '',
+          notSuitableFor: [],
+          notAllowed: '',
+          knowBeforeYouGo: '',
           pickupLocation: 'Hotel, Stasiun Tugu/Lempuyangan, Bandara',
           groupType: 'Hanya Anda & Rombongan',
           groupTypeNote: 'Tidak digabung dengan tamu lain',
@@ -188,7 +196,7 @@ export async function getTourBySlug(slug: string): Promise<TourItem | null> {
   try {
     const rows = await sql`
       SELECT 
-        id, title, slug, thumbnail, tagline, whatsapp_message, content, created_at,
+        id, title, slug, thumbnail, tagline, short_description, whatsapp_message, content, created_at,
         COALESCE(price, 'Rp 450.000') as price,
         COALESCE(price_unit, '/ mobil') as price_unit,
         COALESCE(duration, '10-12 Jam') as duration,
@@ -205,6 +213,7 @@ export async function getTourBySlug(slug: string): Promise<TourItem | null> {
         COALESCE(driver_service, 'Bahasa Indonesia / English') as driver_service,
         COALESCE(driver_service_note, 'Ramah, sopan, & siap ambilkan foto terbaik') as driver_service_note,
         booking_perks,
+        not_suitable_for, not_allowed, know_before_you_go,
         highlights, itinerary, included, excluded, gallery
       FROM tours 
       WHERE slug = ${slug} 
@@ -221,6 +230,7 @@ export async function getTourBySlug(slug: string): Promise<TourItem | null> {
         title: r.title,
         thumbnail: r.thumbnail,
         tagline: r.tagline,
+        shortDescription: r.short_description || '',
         whatsappMessage: r.whatsapp_message,
         price: r.price,
         priceUnit: r.price_unit,
@@ -237,6 +247,9 @@ export async function getTourBySlug(slug: string): Promise<TourItem | null> {
         gallery: gallery.length > 0 ? gallery : [r.thumbnail],
         priceNote: r.price_note,
         importantInfo: r.important_info,
+        notSuitableFor: parseJsonArray<string>(r.not_suitable_for, []),
+        notAllowed: r.not_allowed || '',
+        knowBeforeYouGo: r.know_before_you_go || '',
         pickupLocation: r.pickup_location,
         groupType: r.group_type,
         groupTypeNote: r.group_type_note,

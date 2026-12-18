@@ -28,8 +28,9 @@ if (Astro.request.method === 'POST') {
     const trip_package = get('trip_package');
     const comment = get('comment');
     const avatar = get('avatar');
+    const is_active = get('is_active') !== 'false';
 
-    test = { id: testId, name, origin, rating, trip_package, comment, avatar };
+    test = { id: testId, name, origin, rating, trip_package, comment, avatar, is_active };
 
     if (!name || !comment) {
       errorMessage = 'Nama tamu dan isi testimoni wajib diisi.';
@@ -37,7 +38,8 @@ if (Astro.request.method === 'POST') {
       await sql`
         UPDATE testimonials
         SET name = ${name}, origin = ${origin}, rating = ${Number(rating)},
-            trip_package = ${trip_package}, comment = ${comment}, avatar = ${avatar}
+            trip_package = ${trip_package}, comment = ${comment}, avatar = ${avatar},
+            is_active = ${is_active}
         WHERE id = ${testId};
       `;
       invalidateTestimonialsCache();
@@ -120,6 +122,20 @@ const label = 'block text-xs font-bold uppercase tracking-wider text-slate-700 m
       <div>
         <label for="comment" class={label}>Isi Ulasan / Testimoni <span class="text-rose-500">*</span></label>
         <textarea id="comment" name="comment" rows="4" required class={`${input} leading-relaxed`}>{test.comment}</textarea>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+        <span class="block text-xs font-bold uppercase tracking-wider text-slate-700">Status Tampil di Website</span>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="flex items-center justify-center gap-2 p-2.5 rounded-xl border cursor-pointer transition text-xs font-semibold bg-white hover:bg-slate-50 border-slate-200 has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50/70 has-[:checked]:text-emerald-800">
+            <input type="radio" name="is_active" value="true" checked={test.is_active !== false} class="sr-only" />
+            <span>🟢 Tampilkan</span>
+          </label>
+          <label class="flex items-center justify-center gap-2 p-2.5 rounded-xl border cursor-pointer transition text-xs font-semibold bg-white hover:bg-slate-50 border-slate-200 has-[:checked]:border-amber-500 has-[:checked]:bg-amber-50/70 has-[:checked]:text-amber-800">
+            <input type="radio" name="is_active" value="false" checked={test.is_active === false} class="sr-only" />
+            <span>⚪ Sembunyikan</span>
+          </label>
+        </div>
       </div>
 
       <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">

@@ -6,6 +6,7 @@ interface Props {
     slug?: string;
     thumbnail?: string;
     tagline?: string;
+    short_description?: string;
     whatsapp_message?: string;
     content?: string;
     price?: string;
@@ -23,6 +24,9 @@ interface Props {
     gallery?: any;
     price_note?: string;
     important_info?: string;
+    not_suitable_for?: any;
+    not_allowed?: string;
+    know_before_you_go?: string;
     pickup_location?: string;
     booking_perks?: any;
     bookingPerks?: any;
@@ -63,6 +67,7 @@ function itineraryToLines(val: any): string {
 const highlightsText = toLines(tour.highlights);
 const includedText = toLines(tour.included);
 const excludedText = toLines(tour.excluded);
+const notSuitableForText = toLines(tour.not_suitable_for);
 const galleryText = toLines(tour.gallery);
 const itineraryText = itineraryToLines(tour.itinerary);
 const bookingPerksText = toLines(tour.booking_perks || tour.bookingPerks) || '100% Private Tour (Tanpa Campur Tamu Lain)\nJadwal & Waktu Singgah Bebas Diatur\nBisa Bayar DP Ringan / Bayar di Tempat\nDriver Ramah & Siap Bantu Ambilkan Foto';
@@ -147,6 +152,12 @@ const label = 'block text-xs font-bold uppercase tracking-wider text-slate-700 m
       <div>
         <label for="tagline" class={label}>Tagline / Ringkasan Menarik</label>
         <input id="tagline" name="tagline" type="text" value={tour.tagline ?? ''} placeholder="Satu kalimat singkat yang memikat wisatawan (tampil di bawah judul)" class={input} />
+      </div>
+
+      <div>
+        <label for="short_description" class={label}>Deskripsi Singkat (Short Description)</label>
+        <textarea id="short_description" name="short_description" rows="3" placeholder="Ringkasan singkat 1 paragraf tentang paket wisata ini (tampil di card khusus tepat di bawah galeri foto halaman detail)..." class={input}>{tour.short_description ?? ''}</textarea>
+        <p class="text-[11px] text-slate-400 mt-1">Tampil sebagai card deskripsi singkat tepat di bawah galeri foto pada halaman detail paket wisata. Kosongkan jika tidak ingin menampilkan card ini.</p>
       </div>
 
       <!-- Pricing & Duration Grid -->
@@ -273,7 +284,7 @@ const label = 'block text-xs font-bold uppercase tracking-wider text-slate-700 m
       </div>
     </section>
 
-    <!-- Highlights Section -->
+    <!-- Section 2: Highlights -->
     <section class="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-7 shadow-sm space-y-4">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <h3 class="font-bold text-slate-900 flex items-center gap-2 text-base">
@@ -284,56 +295,16 @@ const label = 'block text-xs font-bold uppercase tracking-wider text-slate-700 m
       </div>
       <div>
         <textarea id="highlights" name="highlights" rows="4" placeholder={'Menyaksikan kemegahan Candi Borobudur warisan dunia UNESCO\nSpot foto instagramable dengan lanskap perbukitan Menoreh yang magis\nPerjalanan santai dan privat bersama driver ramah & berpengalaman'} class={input}>{highlightsText}</textarea>
-        <p class="text-[11px] text-slate-400 mt-1.5">Poin-poin ini akan tampil rapi dengan icon centang emas ala GetYourGuide.</p>
+        <p class="text-[11px] text-slate-400 mt-1.5">Poin-poin ini akan tampil rapi dengan icon centang hijau ala GetYourGuide.</p>
       </div>
     </section>
 
-    <!-- Itinerary Section -->
+    <!-- Section 3: Full Description -->
     <section class="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-7 shadow-sm space-y-4">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <h3 class="font-bold text-slate-900 flex items-center gap-2 text-base">
-          <span class="w-7 h-7 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center text-sm font-bold">3</span>
-          <span>Rencana Perjalanan (Itinerary Timeline)</span>
-        </h3>
-        <span class="text-xs font-mono text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">Jam | Rute | Detail</span>
-      </div>
-      <div>
-        <textarea id="itinerary" name="itinerary" rows="6" placeholder={'07:30 - 08:30 | Penjemputan di Hotel | Driver menjemput tepat waktu di lobi hotel Yogyakarta\n08:30 - 11:30 | Eksplorasi Candi Borobudur | Mengagumi relief candi megah dan suasana tenang pagi\n12:00 - 13:30 | Kuliner Khas Menoreh | Makan siang santai dengan hidangan tradisional nikmat\n14:00 - 16:30 | Gereja Ayam & Bukit Rhema | Menikmati pemandangan 360 derajat pegunungan\n16:30 - 18:00 | Kembali ke Hotel | Diantar kembali dengan selamat dan nyaman'} class={`${input} font-mono text-xs leading-relaxed`}>{itineraryText}</textarea>
-        <p class="text-[11px] text-slate-400 mt-1.5">Pisahkan tiap langkah dengan tanda pipa ( | ). Di halaman detail akan dirender menjadi timeline interaktif yang estetik.</p>
-      </div>
-    </section>
-
-    <!-- Inclusions & Exclusions -->
-    <section class="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-7 shadow-sm space-y-5">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-        <h3 class="font-bold text-slate-900 flex items-center gap-2 text-base">
-          <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm font-bold">4</span>
-          <span>Fasilitas Termasuk & Tidak Termasuk</span>
-        </h3>
-      </div>
-
-      <div class="grid sm:grid-cols-2 gap-5">
-        <div>
-          <label for="included" class="block text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1.5 flex items-center gap-1.5">
-            <span>✓</span> Termasuk dalam Paket (1 per baris)
-          </label>
-          <textarea id="included" name="included" rows="5" placeholder={'Mobil Nyaman Ber-AC Prima\nDriver Ramah & Sopan\nBBM selama perjalanan tour\nAntar-Jemput Hotel (Area Jogja)\nAir Mineral Dingin\nBiaya Parkir Seluruh Objek'} class={input}>{includedText}</textarea>
-        </div>
-        <div>
-          <label for="excluded" class="block text-xs font-bold uppercase tracking-wider text-rose-700 mb-1.5 flex items-center gap-1.5">
-            <span>✗</span> Tidak Termasuk (1 per baris)
-          </label>
-          <textarea id="excluded" name="excluded" rows="5" placeholder={'Tiket masuk objek wisata (bisa all-in via WA)\nMakan siang & pengeluaran pribadi\nTips untuk driver (sukarela)'} class={input}>{excludedText}</textarea>
-        </div>
-      </div>
-    </section>
-
-    <!-- Full Description Markdown -->
-    <section class="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-7 shadow-sm space-y-4">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-        <h3 class="font-bold text-slate-900 flex items-center gap-2 text-base">
-          <span class="w-7 h-7 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center text-sm font-bold">5</span>
-          <span>Deskripsi Lengkap / Cerita Destinasi</span>
+          <span class="w-7 h-7 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center text-sm font-bold">3</span>
+          <span>Full Description / Deskripsi Lengkap</span>
         </h3>
         <span class="text-xs text-slate-400">Format Markdown didukung</span>
       </div>
@@ -342,19 +313,87 @@ const label = 'block text-xs font-bold uppercase tracking-wider text-slate-700 m
       </div>
     </section>
 
-    <!-- Section 6: Important Info / Preparation -->
+    <!-- Section 4: Includes & Not Includes -->
+    <section class="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-7 shadow-sm space-y-5">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 class="font-bold text-slate-900 flex items-center gap-2 text-base">
+          <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm font-bold">4</span>
+          <span>Includes & Not Includes (Fasilitas Paket)</span>
+        </h3>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-5">
+        <div>
+          <label for="included" class="block text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1.5 flex items-center gap-1.5">
+            <span>✓</span> Includes / Termasuk (1 per baris)
+          </label>
+          <textarea id="included" name="included" rows="5" placeholder={'Mobil Nyaman Ber-AC Prima\nDriver Ramah & Sopan\nBBM selama perjalanan tour\nAntar-Jemput Hotel (Area Jogja)\nAir Mineral Dingin\nBiaya Parkir Seluruh Objek'} class={input}>{includedText}</textarea>
+        </div>
+        <div>
+          <label for="excluded" class="block text-xs font-bold uppercase tracking-wider text-rose-700 mb-1.5 flex items-center gap-1.5">
+            <span>✗</span> Not Includes / Tidak Termasuk (1 per baris)
+          </label>
+          <textarea id="excluded" name="excluded" rows="5" placeholder={'Tiket masuk objek wisata (bisa all-in via WA)\nMakan siang & pengeluaran pribadi\nTips untuk driver (sukarela)'} class={input}>{excludedText}</textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Not Suitable For -->
     <section class="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-7 shadow-sm space-y-4">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <h3 class="font-bold text-slate-900 flex items-center gap-2 text-base">
-          <span class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center text-sm font-bold">6</span>
-          <span>Informasi Penting & Tips Persiapan</span>
+          <span class="w-7 h-7 rounded-lg bg-orange-50 text-orange-600 flex items-center justify-center text-sm font-bold">5</span>
+          <span>Not Suitable For / Tidak Disarankan Untuk</span>
         </h3>
-        <span class="text-xs text-slate-400 font-medium">Yang perlu dibawa tamu</span>
+        <span class="text-xs text-slate-400 font-medium">1 Poin per baris (Opsional)</span>
       </div>
       <div>
-        <label for="important_info" class={label}>Yang Perlu Dibawa / Catatan Persiapan</label>
+        <textarea id="not_suitable_for" name="not_suitable_for" rows="3" placeholder={'Pengguna kursi roda\nIbu hamil\nOrang dengan gangguan mobilitas atau masalah punggung'} class={input}>{notSuitableForText}</textarea>
+        <p class="text-[11px] text-slate-400 mt-1.5">Kosongkan jika paket wisata ini cocok untuk semua kalangan.</p>
+      </div>
+    </section>
+
+    <!-- Section 6: Important Information -->
+    <section class="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-7 shadow-sm space-y-5">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 class="font-bold text-slate-900 flex items-center gap-2 text-base">
+          <span class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center text-sm font-bold">6</span>
+          <span>Important Information / Informasi Penting</span>
+        </h3>
+        <span class="text-xs text-slate-400 font-medium">Persiapan & Aturan</span>
+      </div>
+
+      <div>
+        <label for="important_info" class={label}>What to bring / Yang Perlu Dibawa</label>
         <textarea id="important_info" name="important_info" rows="3" class={input} placeholder="Pakaian yang nyaman dan menyerap keringat, kacamata hitam, topi/payung, kamera atau smartphone terisi penuh, serta uang tunai secukupnya untuk keperluan pribadi di lokasi wisata.">{tour.important_info ?? 'Pakaian yang nyaman dan menyerap keringat, kacamata hitam, topi/payung, kamera atau smartphone terisi penuh, serta uang tunai secukupnya untuk keperluan pribadi di lokasi wisata.'}</textarea>
-        <p class="text-[11px] text-slate-400 mt-1">Panduan praktis perlengkapan yang perlu disiapkan wisatawan saat trip.</p>
+        <p class="text-[11px] text-slate-400 mt-1">Panduan perlengkapan yang perlu disiapkan wisatawan saat trip.</p>
+      </div>
+
+      <div>
+        <label for="not_allowed" class={label}>Allowed & Not allowed / Diperbolehkan & Tidak Diperbolehkan</label>
+        <textarea id="not_allowed" name="not_allowed" rows="3" class={input} placeholder={'Tidak diperbolehkan: Hewan peliharaan, koper besar, drone tanpa izin, merokok di area candi.\nDiperbolehkan: Kamera pribadi, tas ransel kecil.'}>{tour.not_allowed ?? ''}</textarea>
+        <p class="text-[11px] text-slate-400 mt-1">Opsional. Kosongkan jika tidak ada aturan khusus.</p>
+      </div>
+
+      <div>
+        <label for="know_before_you_go" class={label}>Know before you go / Penting Diketahui Sebelum Berangkat</label>
+        <textarea id="know_before_you_go" name="know_before_you_go" rows="3" class={input} placeholder="Contoh: Candi Borobudur tutup naik ke struktur candi setiap hari Senin (hanya akses pelataran). Mohon bawa uang tunai untuk tiket masuk apabila belum termasuk paket.">{tour.know_before_you_go ?? ''}</textarea>
+        <p class="text-[11px] text-slate-400 mt-1">Opsional. Catatan penting bagi tamu sebelum hari keberangkatan.</p>
+      </div>
+    </section>
+
+    <!-- Section 7: Itinerary -->
+    <section class="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-7 shadow-sm space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 class="font-bold text-slate-900 flex items-center gap-2 text-base">
+          <span class="w-7 h-7 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center text-sm font-bold">7</span>
+          <span>Itinerary / Rencana Perjalanan</span>
+        </h3>
+        <span class="text-xs font-mono text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">Jam | Rute | Detail</span>
+      </div>
+      <div>
+        <textarea id="itinerary" name="itinerary" rows="6" placeholder={'07:30 - 08:30 | Penjemputan di Hotel | Driver menjemput tepat waktu di lobi hotel Yogyakarta\n08:30 - 11:30 | Eksplorasi Candi Borobudur | Mengagumi relief candi megah dan suasana tenang pagi\n12:00 - 13:30 | Kuliner Khas Menoreh | Makan siang santai dengan hidangan tradisional nikmat\n14:00 - 16:30 | Gereja Ayam & Bukit Rhema | Menikmati pemandangan 360 derajat pegunungan\n16:30 - 18:00 | Kembali ke Hotel | Diantar kembali dengan selamat dan nyaman'} class={`${input} font-mono text-xs leading-relaxed`}>{itineraryText}</textarea>
+        <p class="text-[11px] text-slate-400 mt-1.5">Pisahkan tiap langkah dengan tanda pipa ( | ). Di halaman detail akan dirender menjadi timeline interaktif yang estetik.</p>
       </div>
     </section>
   </div>
@@ -657,9 +696,10 @@ const label = 'block text-xs font-bold uppercase tracking-wider text-slate-700 m
     });
 
     const fieldIds = [
-      'title', 'tagline', 'content', 'price_note',
+      'title', 'tagline', 'short_description', 'content', 'price_note',
       'booking_perks', 'highlights', 'itinerary',
-      'included', 'excluded', 'important_info',
+      'included', 'excluded', 'not_suitable_for',
+      'important_info', 'not_allowed', 'know_before_you_go',
       'pickup_location', 'driver_service_note', 'group_type_note'
     ];
 

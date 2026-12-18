@@ -8,6 +8,7 @@ export interface TestimonialItem {
   comment: string;
   trip_package: string;
   avatar: string;
+  is_active: boolean;
   created_at: string;
 }
 
@@ -24,7 +25,7 @@ export async function getAllTestimonials(): Promise<TestimonialItem[]> {
   }
 
   try {
-    const rows = await sql`SELECT * FROM testimonials ORDER BY id DESC;`;
+    const rows = await sql`SELECT * FROM testimonials WHERE COALESCE(is_active, true) = true ORDER BY id DESC;`;
     const result: TestimonialItem[] = rows.map((r: any) => ({
       id: r.id,
       name: r.name,
@@ -33,6 +34,7 @@ export async function getAllTestimonials(): Promise<TestimonialItem[]> {
       comment: r.comment,
       trip_package: r.trip_package || '',
       avatar: r.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(r.name)}&background=0d9488&color=fff`,
+      is_active: r.is_active !== false,
       created_at: r.created_at,
     }));
     cachedTestimonials = { data: result, expires: Date.now() + TESTIMONIALS_CACHE_TTL };

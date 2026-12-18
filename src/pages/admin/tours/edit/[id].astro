@@ -29,6 +29,7 @@ if (Astro.request.method === 'POST') {
     const slug = get('slug').toLowerCase();
     const thumbnail = get('thumbnail');
     const tagline = get('tagline');
+    const short_description = get('short_description');
     const whatsapp_message = get('whatsapp_message');
     const content = get('content');
     const price = get('price') || 'Rp 450.000';
@@ -43,6 +44,8 @@ if (Astro.request.method === 'POST') {
     const driver_service = get('driver_service') || 'Bahasa Indonesia / English';
     const driver_service_note = get('driver_service_note') || 'Ramah, sopan, & siap ambilkan foto terbaik';
     const important_info = get('important_info') || 'Pakaian yang nyaman dan menyerap keringat, kacamata hitam, topi/payung, kamera atau smartphone terisi penuh, serta uang tunai secukupnya untuk keperluan pribadi di lokasi wisata.';
+    const not_allowed = get('not_allowed');
+    const know_before_you_go = get('know_before_you_go');
     const is_active = get('is_active') !== 'false';
 
     const ratingRaw = get('rating');
@@ -54,6 +57,7 @@ if (Astro.request.method === 'POST') {
     const highlights = get('highlights').split('\n').map(s => s.trim()).filter(Boolean);
     const included = get('included').split('\n').map(s => s.trim()).filter(Boolean);
     const excluded = get('excluded').split('\n').map(s => s.trim()).filter(Boolean);
+    const not_suitable_for = get('not_suitable_for').split('\n').map(s => s.trim()).filter(Boolean);
     const gallery = get('gallery').split('\n').map(s => s.trim()).filter(Boolean);
     const booking_perks = get('booking_perks').split('\n').map(s => s.trim()).filter(Boolean);
 
@@ -68,14 +72,14 @@ if (Astro.request.method === 'POST') {
     });
 
     tour = { 
-      id: tourId, title, slug, thumbnail, tagline, whatsapp_message, content,
+      id: tourId, title, slug, thumbnail, tagline, short_description, whatsapp_message, content,
       price, price_unit, duration, badge, location,
-      price_note, pickup_location, important_info,
+      price_note, pickup_location, important_info, not_allowed, know_before_you_go,
       group_type, group_type_note, driver_service, driver_service_note,
       is_active,
       booking_perks,
       rating, reviews_count,
-      highlights, included, excluded, gallery, itinerary
+      highlights, included, excluded, not_suitable_for, gallery, itinerary
     };
 
     if (!title || !slug || !thumbnail) {
@@ -97,6 +101,7 @@ if (Astro.request.method === 'POST') {
             slug = ${slug},
             thumbnail = ${finalThumbnail},
             tagline = ${tagline},
+            short_description = ${short_description},
             whatsapp_message = ${whatsapp_message},
             content = ${content},
             price = ${price},
@@ -107,10 +112,13 @@ if (Astro.request.method === 'POST') {
             price_note = ${price_note},
             pickup_location = ${pickup_location},
             important_info = ${important_info},
+            not_allowed = ${not_allowed},
+            know_before_you_go = ${know_before_you_go},
             booking_perks = ${JSON.stringify(booking_perks)},
             highlights = ${JSON.stringify(highlights)},
             included = ${JSON.stringify(included)},
             excluded = ${JSON.stringify(excluded)},
+            not_suitable_for = ${JSON.stringify(not_suitable_for)},
             gallery = ${JSON.stringify(finalGallery)},
             itinerary = ${JSON.stringify(itinerary)},
             rating = ${rating},
