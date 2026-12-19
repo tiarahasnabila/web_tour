@@ -1,0 +1,261 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getAllTours } from '../lib/tours';
+import { getSiteSettings } from '../lib/settings';
+
+const tours = (await getAllTours()).filter((t) => t.data.isActive);
+const settings = await getSiteSettings();
+
+const tourCatalog = tours.map((t) => ({
+  slug: t.slug,
+  title: t.data.title,
+  thumbnail: t.data.thumbnail,
+  tagline: t.data.tagline || '',
+  price: t.data.price,
+  priceUnit: t.data.priceUnit,
+  duration: t.data.duration,
+  location: t.data.location,
+  badge: t.data.badge || '',
+}));
+
+const waNumber = (settings.whatsapp_number || '6285213814714').replace(/\D/g, '');
+---
+
+<BaseLayout
+  title="Guest Wishlist - Beyond Jogja Tours"
+  description="Daftar paket wisata Yogyakarta pilihan Anda yang tersimpan di Guest Wishlist Beyond Jogja Tours."
+>
+  <!-- Hero Header -->
+  <section class="bg-navy-950 text-white pt-36 pb-10 md:pt-40 md:pb-16 border-b border-white/10">
+    <div class="container mx-auto px-4 max-w-6xl">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/25 text-rose-300 text-xs font-bold mb-3">
+            <span>❤️</span>
+            <span class="i18n-wl notranslate" data-id="Guest Wishlist" data-en="Guest Wishlist">Guest Wishlist</span>
+          </span>
+          <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight text-white i18n-wl notranslate" data-id="Paket Wisata Tersimpan" data-en="Saved Tour Packages">
+            Paket Wisata Tersimpan
+          </h1>
+          <p class="text-slate-400 text-sm mt-2 max-w-xl i18n-wl notranslate" data-id="Semua paket wisata yang Anda tandai tersimpan otomatis di browser ini. Anda dapat membandingkan atau langsung booking via WhatsApp." data-en="All tour packages you marked are automatically saved in this browser. Compare or book directly via WhatsApp.">
+            Semua paket wisata yang Anda tandai tersimpan otomatis di browser ini. Anda dapat membandingkan atau langsung booking via WhatsApp.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-3 shrink-0">
+          <span id="wishlist-count-pill" class="px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-white">
+            0 Paket
+          </span>
+          <button
+            type="button"
+            id="btn-clear-wishlist"
+            class="hidden px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-semibold transition cursor-pointer i18n-wl notranslate"
+            data-id="Hapus Semua"
+            data-en="Clear All"
+          >
+            Hapus Semua
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <section class="py-12 md:py-16 bg-slate-50 dark:bg-navy-950 min-h-[55vh] transition-colors duration-300">
+    <div class="container mx-auto px-4 max-w-6xl">
+      <!-- Empty State -->
+      <div id="wishlist-empty" class="hidden max-w-md mx-auto text-center bg-white dark:bg-navy-900 rounded-3xl p-7 sm:p-10 border border-slate-200/80 dark:border-white/10 shadow-sm">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200/60 dark:border-rose-500/25 text-rose-500 dark:text-rose-400 flex items-center justify-center text-3xl mb-4">
+          ♡
+        </div>
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-2 i18n-wl notranslate" data-id="Guest Wishlist Masih Kosong" data-en="Your Guest Wishlist is Empty">
+          Guest Wishlist Masih Kosong
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed mb-6 i18n-wl notranslate" data-id="Klik tombol hati (Add to wishlist) pada halaman paket wisata untuk menyimpannya di sini." data-en="Click the heart button (Add to wishlist) on any tour package page to save it here.">
+          Klik tombol hati (Add to wishlist) pada halaman paket wisata untuk menyimpannya di sini.
+        </p>
+        <a
+          href="/tour-package"
+          class="inline-flex items-center gap-2 bg-primary-600 hover:bg-primary-700 text-white font-bold text-sm px-6 py-3 rounded-xl transition shadow-md shadow-primary-600/20 i18n-wl notranslate"
+          data-id="Jelajahi Paket Wisata →"
+          data-en="Explore Tour Packages →"
+        >
+          Jelajahi Paket Wisata →
+        </a>
+      </div>
+
+      <!-- Saved Tours Grid -->
+      <div id="wishlist-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script define:vars={{ tourCatalog, waNumber }}>
+  (function () {
+    function initWishlistPage() {
+      const grid = document.getElementById('wishlist-grid');
+      const emptyBox = document.getElementById('wishlist-empty');
+      const countPill = document.getElementById('wishlist-count-pill');
+      const clearBtn = document.getElementById('btn-clear-wishlist');
+      if (!grid || !emptyBox) return;
+
+      const cookieMatch = document.cookie.match(/googtrans=\/id\/([a-z]{2})/i);
+      const lang = cookieMatch && cookieMatch[1]
+        ? (cookieMatch[1].toLowerCase() === 'en' ? 'en' : 'id')
+        : (localStorage.getItem('beyondjogja_lang') === 'en' ? 'en' : 'id');
+
+      document.querySelectorAll('.i18n-wl').forEach((el) => {
+        const text = el.getAttribute(lang === 'en' ? 'data-en' : 'data-id');
+        if (text) el.textContent = text;
+      });
+
+      function getSavedSlugs() {
+        try {
+          const raw = localStorage.getItem('beyondjogja_wishlist');
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveSlugs(slugs) {
+        localStorage.setItem('beyondjogja_wishlist', JSON.stringify(slugs));
+        window.dispatchEvent(new CustomEvent('wishlist-updated'));
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function render() {
+        const slugs = getSavedSlugs();
+        const savedTours = slugs
+          .map((slug) => tourCatalog.find((t) => t.slug === slug))
+          .filter(Boolean);
+
+        if (countPill) {
+          countPill.textContent = lang === 'en'
+            ? `${savedTours.length} ${savedTours.length === 1 ? 'Tour' : 'Tours'}`
+            : `${savedTours.length} Paket`;
+        }
+
+        if (savedTours.length === 0) {
+          grid.innerHTML = '';
+          emptyBox.classList.remove('hidden');
+          clearBtn?.classList.add('hidden');
+          return;
+        }
+
+        emptyBox.classList.add('hidden');
+        clearBtn?.classList.remove('hidden');
+
+        const detailLabel = lang === 'en' ? 'View Details' : 'Lihat Detail';
+        const bookLabel = lang === 'en' ? 'Book via WA' : 'Pesan WA';
+        const removeTitle = lang === 'en' ? 'Remove from wishlist' : 'Hapus dari wishlist';
+
+        grid.innerHTML = savedTours.map((tour) => {
+          const waMsg = lang === 'en'
+            ? `Hello Beyond Jogja Tours! I am interested in "${tour.title}" from my wishlist.`
+            : `Halo Beyond Jogja Tours! Saya tertarik dengan paket "${tour.title}" dari wishlist saya.`;
+          const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(waMsg)}`;
+
+          return `
+            <article class="bg-white dark:bg-navy-900 rounded-2xl overflow-hidden border border-slate-200/80 dark:border-white/10 shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col">
+              <div class="relative h-52 overflow-hidden bg-slate-100 dark:bg-navy-800 shrink-0">
+                <a href="/tour-package/${encodeURIComponent(tour.slug)}" class="block w-full h-full">
+                  <img
+                    src="${escapeHtml(tour.thumbnail)}"
+                    alt="${escapeHtml(tour.title)}"
+                    class="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+                    onerror="this.src='https://placehold.co/800x600?text=Tour+Jogja'"
+                  />
+                </a>
+                <button
+                  type="button"
+                  data-remove-slug="${escapeHtml(tour.slug)}"
+                  title="${removeTitle}"
+                  aria-label="${removeTitle}"
+                  class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 dark:bg-navy-900/90 text-rose-500 hover:bg-rose-500 hover:text-white flex items-center justify-center shadow-md transition cursor-pointer"
+                >
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                  </svg>
+                </button>
+                ${tour.badge ? `
+                  <span class="absolute top-3 left-3 bg-primary-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider shadow-sm">
+                    ${escapeHtml(tour.badge)}
+                  </span>
+                ` : ''}
+              </div>
+
+              <div class="p-5 flex flex-col flex-grow">
+                <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 mb-2">
+                  <span>📍 ${escapeHtml(tour.location)}</span>
+                  <span>•</span>
+                  <span>⏱️ ${escapeHtml(tour.duration)}</span>
+                </div>
+
+                <a href="/tour-package/${encodeURIComponent(tour.slug)}" class="text-base font-bold text-slate-900 dark:text-white hover:text-primary-600 dark:hover:text-primary-400 transition line-clamp-2 mb-2">
+                  ${escapeHtml(tour.title)}
+                </a>
+
+                ${tour.tagline ? `
+                  <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed mb-4">
+                    ${escapeHtml(tour.tagline)}
+                  </p>
+                ` : ''}
+
+                <div class="mt-auto pt-4 border-t border-slate-100 dark:border-white/10">
+                  <div class="flex items-baseline gap-1.5 mb-3">
+                    <span class="text-lg font-extrabold text-slate-900 dark:text-white">${escapeHtml(tour.price)}</span>
+                    <span class="text-xs text-slate-400">${escapeHtml(tour.priceUnit)}</span>
+                  </div>
+                  <div class="flex gap-2.5">
+                    <a
+                      href="/tour-package/${encodeURIComponent(tour.slug)}"
+                      class="flex-1 text-center py-2.5 px-3 rounded-xl border border-primary-300 dark:border-primary-500/40 text-primary-600 dark:text-primary-400 text-xs font-bold hover:bg-primary-50 dark:hover:bg-primary-500/10 transition"
+                    >
+                      ${detailLabel}
+                    </a>
+                    <a
+                      href="${waUrl}"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="flex-1 text-center py-2.5 px-3 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold transition shadow-sm"
+                    >
+                      ${bookLabel}
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('[data-remove-slug]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const slugToRemove = btn.getAttribute('data-remove-slug');
+            const next = getSavedSlugs().filter((s) => s !== slugToRemove);
+            saveSlugs(next);
+            render();
+          });
+        });
+      }
+
+      clearBtn?.addEventListener('click', () => {
+        saveSlugs([]);
+        render();
+      });
+
+      render();
+    }
+
+    initWishlistPage();
+    document.addEventListener('astro:page-load', initWishlistPage);
+  })();
+</script>

@@ -14,6 +14,8 @@ if (!tour) {
 
 const isAdmin = !!verifySessionToken(Astro.cookies.get('admin_session')?.value);
 const isUnderMaintenance = !tour.data.isActive;
+const groupTypeCombined = `${tour.data.groupType || ''} ${tour.data.groupTypeNote || ''}`.toLowerCase();
+const isSharedTour = /\b(shared|share|gabungan|open\s*trip|join|bergabung)\b/.test(groupTypeCombined);
 
 let waBookingUrl = '';
 let waCustomUrl = '';
@@ -152,7 +154,7 @@ if (tour) {
             📍 {tour.data.location}
           </span>
           <span class="bg-white/10 text-slate-200 text-xs font-medium px-3 py-1 rounded-full flex items-center gap-1.5">
-            🚗 100% Private Tour
+            {isSharedTour ? '🚌 Shared Tour' : '🚗 100% Private Tour'}
           </span>
         </div>
 
@@ -174,7 +176,7 @@ if (tour) {
             </div>
             <div class="flex items-center gap-1.5">
               <span>🏨 Penjemputan:</span>
-              <strong class="text-white">Hotel / Stasiun</strong>
+              <strong class="text-white">{tour.data.pickupLocation || 'Hotel / Stasiun'}</strong>
             </div>
           </div>
 
@@ -234,9 +236,45 @@ if (tour) {
                 savedWishlist: lang === 'en' ? 'Saved to wishlist' : 'Tersimpan di wishlist',
                 share: lang === 'en' ? 'Share' : 'Bagikan',
                 copied: lang === 'en' ? 'Link copied!' : 'Tautan disalin!',
+                toastAdded: lang === 'en' ? 'Added to Guest Wishlist!' : 'Masuk ke Guest Wishlist!',
+                toastRemoved: lang === 'en' ? 'Removed from Guest Wishlist' : 'Dihapus dari Guest Wishlist',
+                viewWishlist: lang === 'en' ? 'View Wishlist →' : 'Lihat Wishlist →',
               };
 
               if (shareLabel) shareLabel.textContent = labels.share;
+
+              let toastTimer = null;
+              function showWishlistToast(isAdded) {
+                let toast = document.getElementById('guest-wishlist-toast');
+                if (!toast) {
+                  toast = document.createElement('div');
+                  toast.id = 'guest-wishlist-toast';
+                  toast.className = 'fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 sm:left-6 sm:translate-x-0 z-[70] flex items-center gap-3 px-4 py-3 rounded-2xl bg-navy-900 text-white border border-white/15 shadow-2xl text-xs sm:text-sm font-medium transition-all duration-300 opacity-0 translate-y-3 pointer-events-none max-w-[92vw]';
+                  document.body.appendChild(toast);
+                }
+
+                if (isAdded) {
+                  toast.innerHTML = `
+                    <span class="w-7 h-7 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0">❤️</span>
+                    <span class="notranslate">${labels.toastAdded}</span>
+                    <a href="/wishlist" class="notranslate ml-1 px-2.5 py-1 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold transition shrink-0">${labels.viewWishlist}</a>
+                  `;
+                } else {
+                  toast.innerHTML = `
+                    <span class="w-7 h-7 rounded-full bg-white/10 text-slate-300 flex items-center justify-center shrink-0">♡</span>
+                    <span class="notranslate text-slate-200">${labels.toastRemoved}</span>
+                  `;
+                }
+
+                toast.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
+                toast.classList.add('opacity-100', 'translate-y-0', 'pointer-events-auto');
+
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                  toast.classList.remove('opacity-100', 'translate-y-0', 'pointer-events-auto');
+                  toast.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
+                }, 3500);
+              }
 
               function getWishlist() {
                 try {
@@ -287,6 +325,8 @@ if (tour) {
                 }
                 localStorage.setItem('beyondjogja_wishlist', JSON.stringify(list));
                 renderWishlistState(isSaved);
+                window.dispatchEvent(new CustomEvent('wishlist-updated'));
+                showWishlistToast(isSaved);
               });
 
               shareBtn?.addEventListener('click', async () => {
@@ -528,7 +568,7 @@ if (tour) {
                   </div>
                 </div>
 
-                <!-- 7. Private or small groups available -->
+                <!-- 7. Private or Shared group -->
                 <div class="sm:col-span-2 rounded-xl p-4 bg-slate-50/80 dark:bg-navy-950/60 border border-slate-200/70 dark:border-white/10 flex items-center gap-3.5 hover:border-primary-300 dark:hover:border-primary-500/40 transition-colors">
                   <div class="w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -536,8 +576,12 @@ if (tour) {
                     </svg>
                   </div>
                   <div class="min-w-0">
-                    <h4 class="text-sm font-bold text-slate-900 dark:text-white leading-snug i18n-text notranslate" data-id="Tersedia grup privat atau grup kecil" data-en="Private or small groups available">
-                      Tersedia grup privat atau grup kecil
+                    <h4
+                      class="text-sm font-bold text-slate-900 dark:text-white leading-snug i18n-text notranslate"
+                      data-id={isSharedTour ? 'Shared Tour (Grup Kecil)' : 'Tersedia grup privat atau grup kecil'}
+                      data-en={isSharedTour ? 'Shared tour (small group)' : 'Private or small groups available'}
+                    >
+                      {isSharedTour ? 'Shared Tour (Grup Kecil)' : 'Tersedia grup privat atau grup kecil'}
                     </h4>
                   </div>
                 </div>
@@ -584,7 +628,9 @@ if (tour) {
                     🚗
                   </div>
                   <div>
-                    <h4 class="text-xs uppercase tracking-wider font-semibold text-slate-400">Grup Wisata (100% Private)</h4>
+                    <h4 class="text-xs uppercase tracking-wider font-semibold text-slate-400">
+                      {isSharedTour ? 'Grup Wisata (Shared Tour)' : 'Grup Wisata (100% Private)'}
+                    </h4>
                     <p class="text-sm font-bold text-slate-800 dark:text-slate-100 mt-0.5">{tour.data.groupType || 'Hanya Anda & Rombongan'}</p>
                     <p class="text-xs text-slate-500 dark:text-slate-400">{tour.data.groupTypeNote || 'Tidak digabung dengan tamu lain'}</p>
                   </div>
@@ -635,10 +681,10 @@ if (tour) {
 
             <!-- 2. Full Description -->
             <div class="bg-white dark:bg-navy-900 rounded-2xl p-6 sm:p-8 border border-slate-200/80 dark:border-white/10 shadow-sm">
-              <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+              <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-5 flex items-center gap-2">
                 <span class="text-primary-600">📖</span> Deskripsi Lengkap Paket
               </h2>
-              <div class="prose dark:prose-invert prose-slate max-w-none text-sm leading-relaxed" set:html={tour.htmlContent} />
+              <div class="tour-description-content text-sm sm:text-[15px] text-slate-700 dark:text-slate-300 leading-relaxed" set:html={tour.htmlContent} />
             </div>
 
             <!-- 3. Includes & Not Includes Checklist -->
@@ -732,35 +778,76 @@ if (tour) {
             <!-- 6. Timeline Itinerary -->
             {tour.data.itinerary && tour.data.itinerary.length > 0 && (
               <div class="bg-white dark:bg-navy-900 rounded-2xl p-6 sm:p-8 border border-slate-200/80 dark:border-white/10 shadow-sm">
-                <div class="mb-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
                   <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
                     <span class="text-primary-600">🗺️</span> Rencana Perjalanan (Itinerary)
                   </h2>
+                  <span class="text-[11px] font-bold px-3 py-1 rounded-full bg-primary-50 dark:bg-primary-500/10 text-primary-700 dark:text-primary-300 border border-primary-200/60 dark:border-primary-500/20">
+                    {tour.data.itinerary.length} Tahap Perjalanan
+                  </span>
                 </div>
 
-                <!-- Timeline List -->
-                <div class="relative pl-6 sm:pl-8 border-l-2 border-primary-200 dark:border-primary-500/30 space-y-8 ml-3">
-                  {tour.data.itinerary.map((step, idx) => (
-                    <div class="relative group">
-                      <!-- Dot Marker -->
-                      <div class="absolute -left-[31px] sm:-left-[39px] top-1.5 w-4 h-4 rounded-full border-2 border-primary-500 bg-white dark:bg-navy-900 group-hover:scale-125 transition-transform duration-200 shadow-sm"></div>
+                <!-- Enhanced Visual Timeline List -->
+                <div class="relative space-y-4">
+                  <!-- Vertical Connector Line -->
+                  <div class="absolute left-[17px] top-5 bottom-5 w-0.5 bg-gradient-to-b from-emerald-400 via-primary-400/70 to-primary-600/40 dark:from-emerald-500 dark:via-primary-500/50 dark:to-primary-400/20"></div>
 
-                      <div class="space-y-1">
-                        <span class="inline-block text-xs font-bold text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-500/10 px-2.5 py-0.5 rounded-full">
-                          {step.time}
-                        </span>
-                        <h4 class="text-base font-bold text-slate-900 dark:text-white mt-1">
-                          {step.title}
-                        </h4>
-                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                          {step.desc}
-                        </p>
+                  {tour.data.itinerary.map((step, idx) => {
+                    const isFirst = idx === 0;
+                    const isLast = idx === tour.data.itinerary.length - 1;
+                    return (
+                      <div class="relative flex items-start gap-4 group">
+                        <!-- Step Number Marker -->
+                        <div
+                          class:list={[
+                            'relative z-10 w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-xs font-extrabold shadow-sm border-2 transition-transform duration-200 group-hover:scale-110 mt-1',
+                            isFirst
+                              ? 'bg-emerald-500 border-emerald-200 dark:border-emerald-900 text-white'
+                              : isLast
+                                ? 'bg-primary-600 border-primary-200 dark:border-primary-900 text-white'
+                                : 'bg-white dark:bg-navy-900 border-primary-500 text-primary-600 dark:text-primary-400',
+                          ]}
+                        >
+                          {idx + 1}
+                        </div>
+
+                        <!-- Step Mini-Card -->
+                        <div class="flex-1 rounded-xl p-4 bg-slate-50/90 dark:bg-navy-950/60 border border-slate-200/70 dark:border-white/10 group-hover:border-primary-300 dark:group-hover:border-primary-500/40 group-hover:shadow-sm transition-all">
+                          <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-primary-700 dark:text-primary-300 bg-primary-50 dark:bg-primary-500/15 border border-primary-200/60 dark:border-primary-500/25 px-2.5 py-0.5 rounded-full">
+                              <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                              </svg>
+                              <span>{step.time}</span>
+                            </span>
+                            {isFirst && (
+                              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-500/25">
+                                Mulai
+                              </span>
+                            )}
+                            {isLast && tour.data.itinerary.length > 1 && (
+                              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-200/80 dark:bg-white/10 text-slate-700 dark:text-slate-300">
+                                Selesai
+                              </span>
+                            )}
+                          </div>
+
+                          <h4 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug">
+                            {step.title}
+                          </h4>
+
+                          {step.desc && (
+                            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mt-1.5">
+                              {step.desc}
+                            </p>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
 
-                <div class="mt-8 p-4 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/60 dark:border-amber-500/20 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2.5">
+                <div class="mt-6 p-4 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/60 dark:border-amber-500/20 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2.5">
                   <span class="text-base shrink-0">💡</span>
                   <p>
                     <strong>Catatan:</strong> Susunan rute di atas bersifat fleksibel. Jika Anda ingin menambah destinasi, mampir mencicipi kuliner khas, atau berbelanja oleh-oleh, silakan komunikasikan dengan driver kami saat perjalanan.
@@ -772,97 +859,16 @@ if (tour) {
 
           </div>
 
-          <!-- RIGHT COLUMN: Booking & Sticky Availability Card (35%) -->
-          <div class="lg:col-span-1 flex flex-col gap-6">
-              
-              <!-- Existing Tour Info & Perks Card -->
-              <div class="bg-white dark:bg-navy-900 rounded-2xl p-6 sm:p-7 border border-slate-200/90 dark:border-white/10 shadow-lg dark:shadow-2xl">
-                <!-- Price Header -->
-                <div class="border-b border-slate-100 dark:border-white/10 pb-5 mb-5">
-                  <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold block">Harga Paket Mulai Dari</span>
-                  <div class="flex items-baseline gap-2 mt-1">
-                    <span class="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
-                      {tour.data.price}
-                    </span>
-                    <span class="text-sm text-slate-500 dark:text-slate-400 font-normal">
-                      {tour.data.priceUnit}
-                    </span>
-                  </div>
-                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                    {tour.data.priceNote || 'Harga per mobil (kapasitas 1-6 orang). Termasuk mobil ber-AC, driver ramah, & BBM.'}
-                  </p>
-                </div>
-
-                <!-- Reassurance Points -->
-                <div class="space-y-2.5 mb-6 text-xs text-slate-600 dark:text-slate-300">
-                  {(tour.data.bookingPerks || [
-                    '100% Private Tour (Tanpa Campur Tamu Lain)',
-                    'Jadwal & Waktu Singgah Bebas Diatur',
-                    'Bisa Bayar DP Ringan / Bayar di Tempat',
-                    'Driver Ramah & Siap Bantu Ambilkan Foto'
-                  ]).map((perk: string) => (
-                    <div class="flex items-center gap-2">
-                      <span class="text-emerald-500 font-bold">✓</span>
-                      <span>{perk}</span>
-                    </div>
-                  ))}
-                </div>
-
-                <!-- Big Primary WhatsApp Booking CTA -->
-                <div class="space-y-3">
-                  <a
-                    href={waBookingUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="w-full bg-primary-600 hover:bg-primary-700 text-white font-bold py-3.5 px-4 rounded-xl text-center transition duration-200 shadow-md hover:shadow-lg flex items-center justify-center gap-2.5 text-sm"
-                  >
-                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
-                      <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/>
-                    </svg>
-                    <span>Pesan Sekarang via WhatsApp</span>
-                  </a>
-
-                  <a
-                    href={waCustomUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="w-full bg-slate-100 hover:bg-slate-200 dark:bg-navy-800 dark:hover:bg-navy-700 text-slate-700 dark:text-slate-200 font-semibold py-2.5 px-4 rounded-xl text-center transition text-xs flex items-center justify-center gap-2"
-                  >
-                    <span>💬 Konsultasi / Ubah Rute Ini</span>
-                  </a>
-                </div>
-
-                <!-- Fast Info Box -->
-                <div class="mt-6 pt-5 border-t border-slate-100 dark:border-white/10 text-center">
-                  <p class="text-xs text-slate-500 dark:text-slate-400">
-                    Respon Cepat • CS Online Siap Melayani 24/7
-                  </p>
-                </div>
-              </div>
-
-              <!-- Helpful Custom Tour Box -->
-              <div class="bg-gradient-to-br from-primary-900/10 to-primary-600/10 rounded-2xl p-5 border border-primary-500/20 text-center">
-                <span class="text-2xl mb-1 block">💡</span>
-                <h4 class="font-bold text-slate-900 dark:text-white text-sm mb-1">Ingin Destinasi Lain?</h4>
-                <p class="text-xs text-slate-600 dark:text-slate-300 mb-3">
-                  Kami bisa buatkan rute khusus sesuai keinginan dan durasi liburan Anda di Jogja.
-                </p>
-                <a
-                  href={formatWhatsAppUrl(settings.whatsapp_number, 'Halo Beyond Jogja! Saya ingin konsultasi rute wisata kustom untuk keluarga.')}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="text-xs font-bold text-primary-600 dark:text-primary-400 hover:underline"
-                >
-                  Chat Konsultasi Kustom &rarr;
-                </a>
-              </div>
+          <!-- RIGHT COLUMN: Sticky Check Availability Card (35%) -->
+          <div class="lg:col-span-1">
+            <div class="lg:sticky lg:top-24 space-y-6">
 
               <!-- Sticky Check Availability Card (Stays fixed while scrolling) -->
               <div
                 id="sticky-availability-card"
                 data-wa-number={settings.whatsapp_number}
                 data-tour-title={tour.data.title}
-                class="lg:sticky lg:top-24 bg-white dark:bg-navy-900 rounded-2xl p-6 border border-slate-200/90 dark:border-white/10 shadow-lg dark:shadow-2xl"
+                class="bg-white dark:bg-navy-900 rounded-2xl p-6 border border-slate-200/90 dark:border-white/10 shadow-lg dark:shadow-2xl"
               >
                 <!-- From & Price -->
                 <div class="mb-4">
@@ -1140,6 +1146,24 @@ if (tour) {
                   document.addEventListener('astro:page-load', initStickyAvailability);
                 })();
               </script>
+
+              <!-- Helpful Custom Tour Box -->
+              <div class="bg-gradient-to-br from-primary-900/10 to-primary-600/10 rounded-2xl p-5 border border-primary-500/20 text-center">
+                <span class="text-2xl mb-1 block">💡</span>
+                <h4 class="font-bold text-slate-900 dark:text-white text-sm mb-1">Ingin Destinasi Lain?</h4>
+                <p class="text-xs text-slate-600 dark:text-slate-300 mb-3">
+                  Kami bisa buatkan rute khusus sesuai keinginan dan durasi liburan Anda di Jogja.
+                </p>
+                <a
+                  href={formatWhatsAppUrl(settings.whatsapp_number, 'Halo Beyond Jogja! Saya ingin konsultasi rute wisata kustom untuk keluarga.')}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-xs font-bold text-primary-600 dark:text-primary-400 hover:underline"
+                >
+                  Chat Konsultasi Kustom &rarr;
+                </a>
+              </div>
+            </div>
           </div>
 
         </div>
@@ -1372,3 +1396,119 @@ if (tour) {
     </script>
   </BaseLayout>
 )}
+
+<style is:global>
+  .tour-description-content > *:first-child {
+    margin-top: 0;
+  }
+  .tour-description-content > *:last-child {
+    margin-bottom: 0;
+  }
+  .tour-description-content h1,
+  .tour-description-content h2 {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin-top: 1.5rem;
+    margin-bottom: 0.75rem;
+    line-height: 1.35;
+  }
+  .tour-description-content h3 {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-top: 1.4rem;
+    margin-bottom: 0.6rem;
+    line-height: 1.4;
+  }
+  .tour-description-content h4 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-top: 1.25rem;
+    margin-bottom: 0.5rem;
+    line-height: 1.4;
+  }
+  .tour-description-content p {
+    margin-bottom: 0.95rem;
+    line-height: 1.75;
+  }
+  .tour-description-content ul {
+    list-style-type: disc;
+    padding-left: 1.35rem;
+    margin-top: 0.5rem;
+    margin-bottom: 1.15rem;
+  }
+  .tour-description-content ol {
+    list-style-type: decimal;
+    padding-left: 1.35rem;
+    margin-top: 0.5rem;
+    margin-bottom: 1.15rem;
+  }
+  .tour-description-content li {
+    margin-bottom: 0.45rem;
+    line-height: 1.7;
+    padding-left: 0.25rem;
+  }
+  .tour-description-content li::marker {
+    color: #0d9488;
+    font-weight: 700;
+  }
+  .tour-description-content strong {
+    font-weight: 700;
+    color: #0f172a;
+  }
+  .tour-description-content em {
+    font-style: italic;
+    color: #475569;
+  }
+  .tour-description-content blockquote {
+    margin-top: 1.25rem;
+    margin-bottom: 1.25rem;
+    padding: 0.95rem 1.15rem;
+    border-left: 4px solid #14b8a6;
+    border-radius: 0.75rem;
+    background-color: #f0fdfa;
+    color: #115e59;
+  }
+  .tour-description-content blockquote p:last-child {
+    margin-bottom: 0;
+  }
+  .tour-description-content hr {
+    border: 0;
+    border-top: 1px solid #e2e8f0;
+    margin: 1.5rem 0;
+  }
+  .tour-description-content a {
+    color: #0d9488;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  /* Dark mode overrides */
+  html.dark .tour-description-content h1,
+  html.dark .tour-description-content h2,
+  html.dark .tour-description-content h3,
+  html.dark .tour-description-content h4,
+  html.dark .tour-description-content strong {
+    color: #f8fafc;
+  }
+  html.dark .tour-description-content em {
+    color: #94a3b8;
+  }
+  html.dark .tour-description-content li::marker {
+    color: #2dd4bf;
+  }
+  html.dark .tour-description-content blockquote {
+    background-color: rgba(20, 184, 166, 0.1);
+    border-left-color: #2dd4bf;
+    color: #ccfbf1;
+  }
+  html.dark .tour-description-content hr {
+    border-top-color: rgba(255, 255, 255, 0.1);
+  }
+  html.dark .tour-description-content a {
+    color: #2dd4bf;
+  }
+</style>

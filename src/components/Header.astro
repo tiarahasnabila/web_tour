@@ -34,17 +34,17 @@ const isLinkActive = (href: string) => {
   </div>
 </div>
 
-<header class="fixed top-12 left-0 right-0 z-50 w-full px-4 pointer-events-none transition-all duration-300" id="main-header">
+<header class="fixed top-11 sm:top-12 left-0 right-0 z-50 w-full px-3 sm:px-4 pointer-events-none transition-all duration-300" id="main-header">
   <div id="navbar" class="container mx-auto max-w-6xl bg-white/75 dark:bg-navy-900/80 backdrop-blur-2xl border border-slate-200/60 dark:border-white/8 shadow-[0_4px_24px_rgba(0,0,0,0.06)] rounded-full pointer-events-auto transition-all duration-500">
-    <nav class="px-5 py-2.5">
-      <div class="flex justify-between items-center">
+    <nav class="px-3 sm:px-5 py-2 sm:py-2.5">
+      <div class="flex justify-between items-center gap-2">
 
         <!-- Logo -->
-        <a href="/" class="flex items-center gap-2.5 group notranslate">
-          <img src="/logo.png" alt="Beyond Jogja Tours" class="w-10 h-10 object-contain rounded-full shadow-sm ring-2 ring-slate-200 dark:ring-white/10" />
-          <div class="leading-tight">
-            <span class="block text-[15px] font-semibold text-slate-900 dark:text-white tracking-tight">Beyond Jogja</span>
-            <span class="block text-[9px] font-medium text-primary-600 uppercase tracking-[0.15em] -mt-0.5">Tours & Rental</span>
+        <a href="/" class="flex items-center gap-2 sm:gap-2.5 group notranslate shrink-0 min-w-0">
+          <img src="/logo.png" alt="Beyond Jogja Tours" class="w-8 h-8 sm:w-10 sm:h-10 object-contain rounded-full shadow-sm ring-2 ring-slate-200 dark:ring-white/10 shrink-0" />
+          <div class="leading-tight whitespace-nowrap">
+            <span class="block text-[13px] sm:text-[15px] font-semibold text-slate-900 dark:text-white tracking-tight">Beyond Jogja</span>
+            <span class="hidden sm:block text-[9px] font-medium text-primary-600 uppercase tracking-[0.15em] -mt-0.5">Tours & Rental</span>
           </div>
         </a>
 
@@ -84,7 +84,24 @@ const isLinkActive = (href: string) => {
             </span>
           </div>
 
-          <div class="flex items-center gap-3 border-r border-slate-200 dark:border-white/10 pr-4">
+          <div class="flex items-center gap-2.5 border-r border-slate-200 dark:border-white/10 pr-4">
+            <!-- Guest Wishlist Link (Desktop) -->
+            <a
+              href="/wishlist"
+              class={`relative p-2 rounded-full transition-colors flex items-center justify-center ${
+                isLinkActive('/wishlist')
+                  ? 'text-rose-500 bg-rose-50 dark:bg-rose-500/15'
+                  : 'text-slate-400 dark:text-slate-300 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-white/10'
+              }`}
+              title="Guest Wishlist"
+              aria-label="Guest Wishlist"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill={isLinkActive('/wishlist') ? 'currentColor' : 'none'} viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+              </svg>
+              <span class="wishlist-nav-badge hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center shadow-sm leading-none">0</span>
+            </a>
+
             <!-- Language Switcher (Desktop) -->
             <LanguageSwitcher />
 
@@ -108,26 +125,43 @@ const isLinkActive = (href: string) => {
           </div>
         </div>
 
-        <div class="flex items-center gap-2 lg:hidden">
+        <div class="flex items-center gap-1 sm:gap-1.5 lg:hidden shrink-0">
+          <!-- Mobile Guest Wishlist Link -->
+          <a
+            href="/wishlist"
+            class={`relative p-1.5 sm:p-2 rounded-full transition-colors flex items-center justify-center ${
+              isLinkActive('/wishlist')
+                ? 'text-rose-500 bg-rose-50 dark:bg-rose-500/15'
+                : 'text-slate-500 dark:text-slate-300 hover:text-rose-500 hover:bg-slate-100 dark:hover:bg-white/10'
+            }`}
+            title="Guest Wishlist"
+            aria-label="Guest Wishlist"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-[18px] w-[18px] sm:h-5 sm:w-5" fill={isLinkActive('/wishlist') ? 'currentColor' : 'none'} viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+            </svg>
+            <span class="wishlist-nav-badge hidden absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center shadow-sm leading-none">0</span>
+          </a>
+
           <!-- Mobile Language Switcher -->
           <LanguageSwitcher isMobile={true} />
 
           <!-- Mobile Theme Toggle -->
-          <button class="theme-toggle p-2 text-slate-500 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 rounded-lg focus:outline-none transition-colors" aria-label="Toggle Dark Mode">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 icon-sun hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <button class="theme-toggle p-1.5 sm:p-2 text-slate-500 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 rounded-full focus:outline-none transition-colors" aria-label="Toggle Dark Mode">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-[18px] w-[18px] sm:h-5 sm:w-5 icon-sun hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
             </svg>
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 icon-moon block dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-[18px] w-[18px] sm:h-5 sm:w-5 icon-moon block dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
             </svg>
           </button>
           
           <!-- Mobile menu button -->
-          <button id="mobile-menu-btn" class="text-slate-700 dark:text-white p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-white/10 focus:outline-none">
-            <svg id="icon-open"  xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <button id="mobile-menu-btn" class="text-slate-700 dark:text-white p-1.5 sm:p-2 rounded-full hover:bg-slate-100 dark:hover:bg-white/10 focus:outline-none">
+            <svg id="icon-open"  xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 sm:h-6 sm:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
             </svg>
-            <svg id="icon-close" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg id="icon-close" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 sm:h-6 sm:w-6 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
@@ -157,6 +191,22 @@ const isLinkActive = (href: string) => {
               </li>
             );
           })}
+          <li>
+            <a
+              href="/wishlist"
+              class={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition-all active:scale-[0.98] ${
+                isLinkActive('/wishlist')
+                  ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 font-bold border border-rose-500/20 shadow-xs'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-white/5 font-medium'
+              }`}
+            >
+              <span class="flex items-center gap-2">
+                <span>❤️</span>
+                <span>Guest Wishlist</span>
+              </span>
+              <span class="wishlist-nav-badge hidden px-2 py-0.5 rounded-full bg-rose-500 text-white text-[11px] font-bold leading-none">0</span>
+            </a>
+          </li>
           <li class="mt-3">
             <a
               href={getWhatsAppUrl("Halo, saya ingin bertanya tentang layanan Beyond Jogja Tours")}
@@ -233,6 +283,32 @@ const isLinkActive = (href: string) => {
     document.querySelectorAll('.theme-toggle').forEach((btn) => {
       (btn as HTMLButtonElement).onclick = handleThemeToggle;
     });
+
+    // Sync Guest Wishlist Badge Count
+    const syncWishlistBadge = () => {
+      try {
+        const raw = localStorage.getItem('beyondjogja_wishlist');
+        const list = raw ? JSON.parse(raw) : [];
+        const count = Array.isArray(list) ? list.length : 0;
+        document.querySelectorAll('.wishlist-nav-badge').forEach((el) => {
+          el.textContent = String(count);
+          if (count > 0) {
+            el.classList.remove('hidden');
+          } else {
+            el.classList.add('hidden');
+          }
+        });
+      } catch {}
+    };
+    syncWishlistBadge();
+
+    if (!(window as any).__wishlistListenerAttached) {
+      window.addEventListener('wishlist-updated', syncWishlistBadge);
+      window.addEventListener('storage', (e) => {
+        if (e.key === 'beyondjogja_wishlist') syncWishlistBadge();
+      });
+      (window as any).__wishlistListenerAttached = true;
+    }
 
     if (!isScrollListenerAdded) {
       window.addEventListener('scroll', () => {

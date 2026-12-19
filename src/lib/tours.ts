@@ -258,7 +258,7 @@ export async function getTourBySlug(slug: string): Promise<TourItem | null> {
         bookingPerks: parseJsonArray<string>(r.booking_perks, defaultBookingPerks),
       },
       content: r.content,
-      htmlContent: marked.parse(r.content || '') as string,
+      htmlContent: marked.parse(r.content || '', { breaks: true, gfm: true }) as string,
       created_at: r.created_at,
     };
     tourSlugCache.set(slug, { data: result, expires: Date.now() + TOURS_CACHE_TTL });
